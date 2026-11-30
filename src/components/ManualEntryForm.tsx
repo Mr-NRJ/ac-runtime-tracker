@@ -3,7 +3,8 @@ import { subHours } from 'date-fns';
 import type { ACSession, CompletedSession, TimeFormat } from '../types/session';
 import { Sheet } from './ui/Sheet';
 import { Button } from './ui/Button';
-import { DateTimeFields, FormError, TextField } from './ui/Fields';
+import { FormError, TextField } from './ui/Fields';
+import { DateTimeFields } from './ui/DateTimePicker';
 import { OverlapWarningDialog } from './OverlapWarningDialog';
 import { toDateInputValue, toTimeInputValue } from '../utils/dateFormatting';
 import { formatHoursMinutes, msBetween } from '../utils/duration';
@@ -44,6 +45,8 @@ function ManualEntryFields({ editing, timeFormat, onClose, onSubmit, findOverlap
   const [endTime, setEndTime] = useState(() => toTimeInputValue(defaults.end));
   const [note, setNote] = useState(editing?.note ?? '');
   const [submitted, setSubmitted] = useState(false);
+  // Only one picker is open at a time, so the sheet stays short.
+  const [openPicker, setOpenPicker] = useState<'start' | 'end' | null>(editing ? null : 'start');
   const [overlaps, setOverlaps] = useState<ACSession[] | null>(null);
   const [pending, setPending] = useState<{ start: Date; end: Date } | null>(null);
 
@@ -85,6 +88,9 @@ function ManualEntryFields({ editing, timeFormat, onClose, onSubmit, findOverlap
         onTimeChange={setStartTime}
         error={show('start')}
         max={toDateInputValue(new Date())}
+        timeFormat={timeFormat}
+        open={openPicker === 'start'}
+        onOpenChange={(o) => setOpenPicker(o ? 'start' : null)}
       />
       <DateTimeFields
         label="End"
@@ -94,6 +100,9 @@ function ManualEntryFields({ editing, timeFormat, onClose, onSubmit, findOverlap
         onTimeChange={setEndTime}
         error={show('end')}
         max={toDateInputValue(new Date())}
+        timeFormat={timeFormat}
+        open={openPicker === 'end'}
+        onOpenChange={(o) => setOpenPicker(o ? 'end' : null)}
       />
 
       <div className="flex items-center justify-between rounded-md bg-primary-container/60 px-4 py-2 dark:bg-primary-container/40">

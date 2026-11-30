@@ -17,6 +17,26 @@ const dialog = (name: string) => screen.getByRole('dialog', { name });
 const alertDialog = (name: string) => screen.getByRole('alertdialog', { name });
 const total = (key: string) => screen.getByTestId(`total-${key}`).textContent;
 
+/** Choose a date ("yyyy-MM-dd") and/or time ("HH:mm") on a wheel picker. */
+function pick(sheet: HTMLElement, label: 'Start' | 'End', value: { date?: string; time?: string }) {
+  const toggle = within(sheet).getByRole('button', { name: new RegExp(`^${label} date and time`) });
+  if (toggle.getAttribute('aria-expanded') !== 'true') fireEvent.click(toggle);
+  const choose = (wheel: string, option: string) => {
+    const el = within(sheet)
+      .getByRole('listbox', { name: `${label} ${wheel}` })
+      .querySelector(`[data-value="${option}"]`);
+    if (!el) throw new Error(`No "${option}" on the ${label} ${wheel} wheel`);
+    fireEvent.click(el);
+  };
+  if (value.date) choose('date', value.date);
+  if (value.time) {
+    const [h = 0, m = 0] = value.time.split(':').map(Number);
+    choose('hour', String(h % 12 || 12));
+    choose('minute', String(m).padStart(2, '0'));
+    choose('AM or PM', h < 12 ? 'AM' : 'PM');
+  }
+}
+
 function advance(ms: number) {
   act(() => {
     vi.advanceTimersByTime(ms);
@@ -73,7 +93,7 @@ describe('AC Runtime Tracker', () => {
 
     await user.click(screen.getAllByRole('button', { name: 'Stop AC' })[0]!);
     const sheet = dialog('Stop AC');
-    fireEvent.change(within(sheet).getByLabelText('End time'), { target: { value: '13:30' } });
+    pick(sheet, 'End', { time: '13:30' });
     expect(within(sheet).getByText('End time must be after start time.')).toBeInTheDocument();
     await user.click(within(sheet).getByRole('button', { name: 'Stop AC' }));
     expect(screen.getByText('AC is Running')).toBeInTheDocument();
@@ -128,10 +148,10 @@ describe('AC Runtime Tracker', () => {
     const user = setup();
     await user.click(screen.getAllByRole('button', { name: 'Add Manual Entry' })[0]!);
     const sheet = dialog('Add Manual Entry');
-    fireEvent.change(within(sheet).getByLabelText('Start date'), { target: { value: '2026-11-29' } });
-    fireEvent.change(within(sheet).getByLabelText('Start time'), { target: { value: '23:00' } });
-    fireEvent.change(within(sheet).getByLabelText('End date'), { target: { value: '2026-11-30' } });
-    fireEvent.change(within(sheet).getByLabelText('End time'), { target: { value: '01:30' } });
+    pick(sheet, 'Start', { date: '2026-11-29' });
+    pick(sheet, 'Start', { time: '23:00' });
+    pick(sheet, 'End', { date: '2026-11-30' });
+    pick(sheet, 'End', { time: '01:30' });
     await user.type(within(sheet).getByLabelText('Optional note'), 'Bedroom overnight');
     expect(within(sheet).getByTestId('duration-preview')).toHaveTextContent('2 hrs 30 mins');
     await user.click(within(sheet).getByRole('button', { name: 'Save Entry' }));
@@ -146,8 +166,8 @@ describe('AC Runtime Tracker', () => {
     const user = setup();
     await user.click(screen.getAllByRole('button', { name: 'Add Manual Entry' })[0]!);
     const sheet = dialog('Add Manual Entry');
-    fireEvent.change(within(sheet).getByLabelText('Start time'), { target: { value: '14:00' } });
-    fireEvent.change(within(sheet).getByLabelText('End time'), { target: { value: '12:00' } });
+    pick(sheet, 'Start', { time: '14:00' });
+    pick(sheet, 'End', { time: '12:00' });
     expect(within(sheet).getByText('End time must be after start time.')).toBeInTheDocument();
     expect(within(sheet).getByRole('button', { name: 'Save Entry' })).toBeDisabled();
   });
@@ -159,7 +179,7 @@ describe('AC Runtime Tracker', () => {
 
     await user.click(screen.getByRole('button', { name: 'Edit session on 30 Nov 2026' }));
     const sheet = dialog('Edit Entry');
-    fireEvent.change(within(sheet).getByLabelText('End time'), { target: { value: '11:15' } });
+    pick(sheet, 'End', { time: '11:15' });
     await user.click(within(sheet).getByRole('button', { name: 'Save Entry' }));
 
     expect(total('todayMs')).toBe('3 hrs 15 mins');
@@ -193,10 +213,10 @@ describe('AC Runtime Tracker', () => {
 
     const fill = () => {
       const sheet = dialog('Add Manual Entry');
-      fireEvent.change(within(sheet).getByLabelText('Start date'), { target: { value: '2026-11-30' } });
-      fireEvent.change(within(sheet).getByLabelText('Start time'), { target: { value: '11:00' } });
-      fireEvent.change(within(sheet).getByLabelText('End date'), { target: { value: '2026-11-30' } });
-      fireEvent.change(within(sheet).getByLabelText('End time'), { target: { value: '13:00' } });
+      pick(sheet, 'Start', { date: '2026-11-30' });
+      pick(sheet, 'Start', { time: '11:00' });
+      pick(sheet, 'End', { date: '2026-11-30' });
+      pick(sheet, 'End', { time: '13:00' });
       return sheet;
     };
 

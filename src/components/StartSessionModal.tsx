@@ -4,7 +4,8 @@ import { Power, Timer } from 'lucide-react';
 import type { ACSession, TimeFormat } from '../types/session';
 import { Sheet } from './ui/Sheet';
 import { Button } from './ui/Button';
-import { DateTimeFields, FormError, SummaryRow, TextField } from './ui/Fields';
+import { FormError, SummaryRow, TextField } from './ui/Fields';
+import { DateTimeFields } from './ui/DateTimePicker';
 import { InfoTooltip } from './ui/InfoTooltip';
 import { OverlapWarningDialog } from './OverlapWarningDialog';
 import { SCHEDULE_LIMITATION_TEXT } from './CurrentStatusCard';
@@ -126,6 +127,7 @@ function StartSessionForm({ editing, timeFormat, onClose, onSubmit, findOverlaps
         }}
         error={startError}
         max={toDateInputValue(new Date())}
+        timeFormat={timeFormat}
       />
 
       <fieldset>

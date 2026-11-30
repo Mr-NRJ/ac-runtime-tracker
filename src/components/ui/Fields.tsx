@@ -36,66 +36,6 @@ export function TextField({ label, error, mono, className = '', ...rest }: TextF
   );
 }
 
-interface DateTimeFieldsProps {
-  /** e.g. "Start" → labels "Start date" / "Start time" */
-  label: string;
-  date: string;
-  time: string;
-  onDateChange: (v: string) => void;
-  onTimeChange: (v: string) => void;
-  error?: string | null;
-  max?: string;
-}
-
-/** Paired native date + time inputs (best keyboards/pickers on mobile). */
-export function DateTimeFields({ label, date, time, onDateChange, onTimeChange, error, max }: DateTimeFieldsProps) {
-  const id = useId();
-  const errId = `${id}-err`;
-  const cls = `${inputBase} font-mono text-mono-md tabular-nums ${
-    error ? 'border-error bg-error-container/30' : 'border-outline-variant'
-  }`;
-  const labelCls = `text-label-md ${error ? 'text-error' : 'text-on-surface-variant'}`;
-  return (
-    <fieldset className="flex flex-col gap-1">
-      <legend className="sr-only">{label}</legend>
-      <div className="grid grid-cols-2 gap-2">
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-d`} className={labelCls}>
-            {label} date
-          </label>
-          <input
-            id={`${id}-d`}
-            type="date"
-            required
-            value={date}
-            max={max}
-            onChange={(e) => onDateChange(e.target.value)}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errId : undefined}
-            className={cls}
-          />
-        </div>
-        <div className="flex flex-col gap-1">
-          <label htmlFor={`${id}-t`} className={labelCls}>
-            {label} time
-          </label>
-          <input
-            id={`${id}-t`}
-            type="time"
-            required
-            value={time}
-            onChange={(e) => onTimeChange(e.target.value)}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errId : undefined}
-            className={cls}
-          />
-        </div>
-      </div>
-      {error && <FormError id={errId}>{error}</FormError>}
-    </fieldset>
-  );
-}
-
 export function FormError({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <div

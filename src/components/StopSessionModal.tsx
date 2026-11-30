@@ -3,7 +3,8 @@ import { Power } from 'lucide-react';
 import type { ACSession, TimeFormat } from '../types/session';
 import { Sheet } from './ui/Sheet';
 import { Button } from './ui/Button';
-import { DateTimeFields, SummaryRow, TextField } from './ui/Fields';
+import { SummaryRow, TextField } from './ui/Fields';
+import { DateTimeFields } from './ui/DateTimePicker';
 import { OverlapWarningDialog } from './OverlapWarningDialog';
 import { combineDateAndTime, formatDateTime, toDateInputValue, toTimeInputValue } from '../utils/dateFormatting';
 import { formatHoursMinutes, msBetween } from '../utils/duration';
@@ -92,6 +93,7 @@ function StopSessionForm({
         }}
         error={showEndError}
         max={toDateInputValue(new Date())}
+        timeFormat={timeFormat}
       />
 
       <TextField

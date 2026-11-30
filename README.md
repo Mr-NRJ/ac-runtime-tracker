@@ -7,6 +7,7 @@ The UI follows the **"Cool Breeze"** design system from the Google Stitch projec
 ## Features
 
 - **Live local clock**, using the browser's timezone.
+- **Clock-style date and time picker.** Dates and times are chosen on scroll wheels (day, hour, minute, AM/PM) like a phone clock app. Tap a row to open its wheels; they also work with the arrow keys.
 - **Start sessions.** A session starts now by default, and you can edit the start date and time. Only one session can be active at a time.
 - **Accurate live timer.** Elapsed time is always computed from the saved start timestamp, so it stays correct after a refresh or a browser restart.
 - **Scheduled stop.** Choose 30 min, 1, 2, 4, 6 or 8 hrs, or a custom hours and minutes value. The scheduled stop time is shown and saved.
@@ -73,7 +74,8 @@ src/
     useSessions.ts              Totals, add/edit/delete, import/clear, preferences
     useTheme.ts                 Applies light/dark/system theme
   components/                   Presentational UI (status card, summary, history,
-                                bottom-sheet forms, dialogs, settings, toasts)
+                                bottom-sheet forms, wheel date/time picker,
+                                dialogs, settings, toasts)
   App.tsx                       Dashboard composition and sheet routing
 ```
 
